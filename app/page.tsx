@@ -23,8 +23,8 @@ export default function MalkajgiriB2GCRM() {
   const [activeView, setActiveView] = useState('dashboard');
   const [pricePerLiter, setPricePerLiter] = useState(25);
   
-  const [inventory, setInventory] = useState([]);
-  const [orders, setOrders] = useState([]);
+  const [inventory, setInventory] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
   const [invoices, setInvoices] = useState([]);
   const [municipalities, setMunicipalities] = useState([]);
   const [actionLoading, setActionLoading] = useState(false);
