@@ -2,9 +2,9 @@
 // @ts-nocheck
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Building2, Truck, Droplet, IndianRupee, Clock, AlertTriangle, 
-  CheckCircle2, FileDown, RefreshCw, LayoutDashboard, Database, LogOut, Lock, Plus, Edit2, Save, X, Inbox, Check, Archive, ChevronRight, Zap, BarChart3, BadgeIndianRupee, Activity 
+import {
+  Building2, Truck, Droplet, IndianRupee, Clock, AlertTriangle,
+  CheckCircle2, FileDown, RefreshCw, LayoutDashboard, Database, LogOut, Lock, Plus, Edit2, Save, X, Inbox, Check, Archive, ChevronRight, Zap, BarChart3, BadgeIndianRupee, Activity, Menu
 } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { jsPDF } from 'jspdf';
@@ -31,6 +31,7 @@ export default function MalkajgiriB2GCRM() {
   
   const [activeInvoiceOrder, setActiveInvoiceOrder] = useState(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const totalAvailableStock = inventory.reduce((sum, item) => sum + Number(item.current_volume_liters), 0);
 
@@ -928,8 +929,8 @@ export default function MalkajgiriB2GCRM() {
   if (!session || !profile) return null;
 
   return (
-    <div className="min-h-screen bg-[#050505] font-sans text-zinc-100 selection:bg-indigo-500/30 flex overflow-hidden">
-      
+    <div className="min-h-screen bg-[#050505] font-sans text-zinc-100 selection:bg-indigo-500/30 flex flex-col md:flex-row overflow-hidden">
+
       {/* Background ambient lighting */}
       <div className="fixed inset-0 z-0 pointer-events-none">
          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-indigo-900/10 rounded-full blur-[120px]"></div>
@@ -937,8 +938,15 @@ export default function MalkajgiriB2GCRM() {
          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay"></div>
       </div>
 
-      {/* Premium Sidebar */}
-      <aside className="w-80 m-6 mr-0 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-3xl border border-white/10 rounded-[2.5rem] p-8 hidden md:flex flex-col z-40 shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative overflow-hidden group">
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-30 md:hidden" onClick={() => setMobileMenuOpen(false)}></div>
+      )}
+
+      {/* Premium Sidebar - Desktop & Mobile */}
+      <aside className={`w-80 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-3xl border border-white/10 rounded-[2.5rem] p-8 flex flex-col z-40 shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative overflow-hidden group transition-all duration-300 ${
+        mobileMenuOpen ? 'fixed inset-y-0 left-0 m-4 rounded-2xl' : 'hidden md:flex'
+      } md:static md:m-6 md:mr-0 md:rounded-[2.5rem]`}>
         {/* Gradient border animation */}
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent"></div>
 
@@ -1024,22 +1032,33 @@ export default function MalkajgiriB2GCRM() {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto h-screen p-6 md:p-12 relative z-10 custom-scrollbar bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900">
+      <main className="flex-1 overflow-y-auto h-screen p-4 md:p-12 relative z-10 custom-scrollbar bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900 w-full">
         {/* Ambient background */}
         <div className="fixed inset-0 z-0 pointer-events-none">
           <div className="absolute top-20 right-1/3 w-96 h-96 bg-indigo-600/5 rounded-full blur-[100px]"></div>
         </div>
 
-        <div className="max-w-[1400px] mx-auto pt-6 md:pt-10 relative z-10">
+        {/* Mobile Header with Menu Toggle */}
+        <div className="md:hidden fixed top-4 left-4 right-4 z-50 flex items-center justify-between gap-4">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="w-10 h-10 bg-gradient-to-br from-white/20 to-white/10 border border-white/15 rounded-lg flex items-center justify-center hover:bg-white/30 transition-all active:scale-95">
+            <Menu className="w-5 h-5 text-white" />
+          </button>
+          <div className="flex-1 text-center">
+            <h2 className="text-lg font-black text-white tracking-tight">JMJ Trading</h2>
+          </div>
+          <div className="w-10"></div>
+        </div>
+
+        <div className="max-w-[1400px] mx-auto pt-20 md:pt-6 relative z-10">
 
           {/* Premium Page Header */}
-          <div className="mb-16 animate-in slide-in-from-left-8 fade-in duration-700 flex items-end justify-between gap-8">
+          <div className="mb-10 md:mb-16 animate-in slide-in-from-left-8 fade-in duration-700 flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-8">
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-1 w-10 bg-gradient-to-r from-indigo-500 to-transparent rounded-full"></div>
                 <span className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.25em] letter-spacing">Live Interface</span>
               </div>
-              <h1 className="text-6xl font-black text-white tracking-tighter leading-tight mb-2">
+              <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter leading-tight mb-2">
                 {activeView === 'dashboard' && (role === 'admin' ? 'Command Center' : 'Requisition Portal')}
                 {activeView === 'reports' && 'Analytics & Insights'}
                 {activeView === 'approvals' && 'Order Validations'}
@@ -1047,7 +1066,7 @@ export default function MalkajgiriB2GCRM() {
                 {activeView === 'inventory' && 'Stock Management'}
                 {activeView === 'history' && 'Audit Archive'}
               </h1>
-              <p className="text-zinc-500 text-sm font-medium tracking-wide">
+              <p className="text-zinc-400 text-xs md:text-sm font-medium tracking-wide">
                 {activeView === 'dashboard' && 'Real-time logistics coordination'}
                 {activeView === 'reports' && 'Comprehensive business intelligence'}
                 {activeView === 'approvals' && 'Pending request processing'}
@@ -1058,7 +1077,7 @@ export default function MalkajgiriB2GCRM() {
             </div>
 
             {/* Status Indicator */}
-            <div className="hidden lg:flex items-center gap-3 bg-gradient-to-r from-emerald-500/10 to-emerald-500/5 backdrop-blur-md px-6 py-3.5 rounded-full border border-emerald-500/20 shadow-[0_0_20px_rgba(52,211,153,0.1)]">
+            <div className="hidden md:flex items-center gap-3 bg-gradient-to-r from-emerald-500/10 to-emerald-500/5 backdrop-blur-md px-4 md:px-6 py-2.5 md:py-3.5 rounded-full border border-emerald-500/20 shadow-[0_0_20px_rgba(52,211,153,0.1)]">
                <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
                <span className="text-xs font-bold text-emerald-300 tracking-widest uppercase">System Live</span>
             </div>
