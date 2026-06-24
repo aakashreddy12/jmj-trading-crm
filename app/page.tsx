@@ -2,9 +2,9 @@
 // @ts-nocheck
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Building2, Truck, Droplet, IndianRupee, Clock, AlertTriangle, 
-  CheckCircle2, FileDown, RefreshCw, LayoutDashboard, Database, LogOut, Lock, Plus, Edit2, Save, X, Inbox, Check, Archive, ChevronRight, Zap, BarChart3, BadgeIndianRupee, Activity 
+import {
+  Building2, Truck, Droplet, IndianRupee, Clock, AlertTriangle,
+  CheckCircle2, FileDown, RefreshCw, LayoutDashboard, Database, LogOut, Lock, Plus, Edit2, Save, X, Inbox, Check, Archive, ChevronRight, Zap, BarChart3, BadgeIndianRupee, Activity, Menu
 } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { jsPDF } from 'jspdf';
@@ -31,6 +31,7 @@ export default function MalkajgiriB2GCRM() {
   
   const [activeInvoiceOrder, setActiveInvoiceOrder] = useState(null);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const totalAvailableStock = inventory.reduce((sum, item) => sum + Number(item.current_volume_liters), 0);
 
@@ -129,45 +130,58 @@ export default function MalkajgiriB2GCRM() {
 
   if (!session) {
     return (
-      <div className="min-h-screen relative flex items-center justify-center p-4 bg-[#030303] selection:bg-indigo-500/30 overflow-hidden font-sans">
-        <div className="absolute top-[10%] left-[20%] w-[600px] h-[600px] rounded-full bg-indigo-600/10 blur-[150px] animate-pulse pointer-events-none"></div>
-        <div className="absolute bottom-[10%] right-[20%] w-[500px] h-[500px] rounded-full bg-emerald-600/10 blur-[150px] animate-pulse pointer-events-none" style={{animationDelay: '2s'}}></div>
-        
-        <div className="w-full max-w-md bg-white/[0.02] backdrop-blur-3xl rounded-[2.5rem] shadow-[0_8px_32px_rgba(0,0,0,0.5)] border border-white/5 z-10 animate-in fade-in zoom-in-95 duration-700 relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"></div>
-          <div className="p-12 text-center border-b border-white/5 relative">
-            <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 to-violet-700 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-[0_0_40px_rgba(99,102,241,0.4)] relative">
-              <div className="absolute inset-0 bg-white/20 rounded-3xl backdrop-blur-md border border-white/20"></div>
-              <Droplet className="w-10 h-10 text-white relative z-10" />
+      <div className="min-h-screen relative flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 selection:bg-indigo-500/30 overflow-hidden font-sans">
+        {/* Dynamic animated background orbs */}
+        <div className="absolute top-1/4 left-1/3 w-[600px] h-[600px] rounded-full bg-gradient-to-r from-indigo-500/20 to-cyan-500/10 blur-[150px] animate-pulse pointer-events-none"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-to-r from-violet-500/20 to-indigo-500/10 blur-[150px] animate-pulse pointer-events-none" style={{animationDelay: '2.5s'}}></div>
+        <div className="absolute -bottom-32 -right-32 w-[400px] h-[400px] rounded-full bg-gradient-to-r from-cyan-600/10 to-transparent blur-[100px] animate-pulse pointer-events-none" style={{animationDelay: '1s'}}></div>
+
+        {/* Noise texture overlay */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_50%,rgba(99,102,241,0.05),rgba(0,0,0,0.3))] pointer-events-none"></div>
+
+        <div className="w-full max-w-md bg-gradient-to-br from-white/8 to-white/3 backdrop-blur-2xl rounded-[3rem] shadow-[0_20px_60px_rgba(0,0,0,0.7)] border border-white/10 z-10 animate-in fade-in zoom-in-95 duration-1000 relative overflow-hidden group">
+          {/* Top gradient border */}
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-300/50 to-transparent"></div>
+
+          {/* Subtle inner glow */}
+          <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-indigo-400/5 via-transparent to-cyan-400/5 pointer-events-none"></div>
+
+          {/* Header section with enhanced styling */}
+          <div className="p-10 text-center border-b border-white/5 relative z-10">
+            <div className="w-24 h-24 bg-gradient-to-br from-indigo-400 via-violet-500 to-indigo-600 rounded-[2rem] flex items-center justify-center mx-auto mb-10 shadow-[0_20px_60px_rgba(99,102,241,0.5)] relative overflow-hidden">
+              <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-t from-white/30 to-white/10 backdrop-blur-sm"></div>
+              <div className="absolute inset-0 rounded-[2rem] border border-white/20 animate-pulse"></div>
+              <Droplet className="w-12 h-12 text-white relative z-10 drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]" />
             </div>
-            <h1 className="text-3xl font-black text-white tracking-tight">JMJ <span className="text-zinc-500 font-light">Trading</span></h1>
-            <p className="text-xs text-indigo-300/70 mt-3 font-semibold uppercase tracking-[0.2em]">State Procurement Portal</p>
+            <h1 className="text-4xl font-black text-white tracking-tight leading-tight">JMJ <span className="block text-base font-bold text-indigo-200 mt-2 tracking-[0.15em]">Trading</span></h1>
+            <p className="text-xs text-indigo-200/60 mt-4 font-semibold uppercase tracking-[0.25em] letter-spacing">Telangana State Logistics</p>
           </div>
 
-          <form onSubmit={handleLogin} className="p-12 space-y-8 bg-black/20">
+          {/* Form section with enhanced fields */}
+          <form onSubmit={handleLogin} className="p-10 space-y-8 relative z-10">
             {loginError && (
-              <div className="p-4 bg-rose-500/10 text-rose-400 text-xs font-bold uppercase tracking-wider rounded-2xl border border-rose-500/20 flex items-center">
-                <AlertTriangle className="w-4 h-4 mr-3 flex-shrink-0"/>{loginError}
+              <div className="p-4 bg-gradient-to-r from-rose-500/15 to-rose-500/5 text-rose-300 text-xs font-bold uppercase tracking-wider rounded-2xl border border-rose-400/30 flex items-center gap-3 shadow-[0_0_20px_rgba(244,63,94,0.1)]">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 drop-shadow-[0_0_5px_rgba(244,63,94,0.5)]"/><span>{loginError}</span>
               </div>
             )}
             <div className="space-y-6">
               <div className="group">
-                <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3 group-focus-within:text-indigo-400 transition-colors">Official Email</label>
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} 
-                  className="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all text-white placeholder:text-zinc-600 shadow-inner font-medium" 
+                <label className="block text-[10px] font-bold text-zinc-300 uppercase tracking-widest mb-3 group-focus-within:text-indigo-300 transition-colors duration-300">Email Address</label>
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
+                  className="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:ring-4 focus:ring-indigo-400/30 focus:border-indigo-400/60 outline-none transition-all duration-300 text-white placeholder:text-zinc-500 shadow-inner hover:border-white/15 font-medium"
                   placeholder="officer@telangana.gov.in" />
               </div>
               <div className="group">
-                <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3 group-focus-within:text-indigo-400 transition-colors">Password</label>
-                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} 
-                  className="w-full px-5 py-4 bg-white/5 border border-white/10 rounded-2xl focus:ring-4 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all text-white placeholder:text-zinc-600 shadow-inner font-medium" 
+                <label className="block text-[10px] font-bold text-zinc-300 uppercase tracking-widest mb-3 group-focus-within:text-indigo-300 transition-colors duration-300">Password</label>
+                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-2xl focus:ring-4 focus:ring-indigo-400/30 focus:border-indigo-400/60 outline-none transition-all duration-300 text-white placeholder:text-zinc-500 shadow-inner hover:border-white/15 font-medium"
                   placeholder="••••••••" />
               </div>
             </div>
-            <button type="submit" disabled={authLoading} 
-              className="w-full bg-white text-black hover:bg-zinc-200 font-bold py-4 rounded-2xl shadow-[0_0_30px_rgba(255,255,255,0.1)] transition-all duration-300 active:scale-[0.98] flex items-center justify-center space-x-3 group overflow-hidden relative">
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
-              {authLoading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <><Lock className="w-4 h-4 text-zinc-600" /> <span>Initialize Uplink</span></>}
+            <button type="submit" disabled={authLoading}
+              className="w-full bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white font-bold py-4 rounded-2xl shadow-[0_10px_40px_rgba(99,102,241,0.3)] hover:shadow-[0_15px_50px_rgba(99,102,241,0.5)] transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-3 group overflow-hidden relative">
+              <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+              {authLoading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <><Lock className="w-5 h-5" /> <span>Sign In</span></>}
             </button>
           </form>
         </div>
@@ -185,25 +199,29 @@ export default function MalkajgiriB2GCRM() {
     const pendingInvoicesTotal = invoices.filter(i => !i.is_paid).reduce((sum, inv) => sum + Number(inv.amount_inr), 0);
 
     return (
-      <div className="space-y-8 animate-in slide-in-from-bottom-8 fade-in duration-1000 ease-out">
+      <div className="space-y-10 animate-in slide-in-from-bottom-8 fade-in duration-1000 ease-out">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { label: 'Total Stock Available', value: `${totalAvailableStock.toLocaleString()} L`, icon: Droplet, color: 'text-indigo-400', glow: 'shadow-[0_0_30px_rgba(99,102,241,0.15)]', bg: 'bg-indigo-500/10' },
-            { label: 'Pending Requests', value: orders.filter(o => o.status === 'pending').length, icon: Inbox, color: 'text-amber-400', glow: 'shadow-[0_0_30px_rgba(251,191,36,0.15)]', bg: 'bg-amber-500/10' },
-            { label: 'Unpaid Invoices', value: `₹ ${pendingInvoicesTotal.toLocaleString('en-IN')}`, icon: IndianRupee, color: 'text-rose-400', glow: 'shadow-[0_0_30px_rgba(244,63,94,0.15)]', bg: 'bg-rose-500/10' },
-            { label: 'Active Deliveries', value: orders.filter(o => o.status === 'in_transit' || o.status === 'loading').length, icon: Truck, color: 'text-cyan-400', glow: 'shadow-[0_0_30px_rgba(34,211,238,0.15)]', bg: 'bg-cyan-500/10' },
+            { label: 'Stock Available', value: `${totalAvailableStock.toLocaleString()}`, unit: 'L', icon: Droplet, color: 'from-indigo-500 to-indigo-600', glow: 'shadow-[0_0_40px_rgba(99,102,241,0.2)]', bg: 'bg-indigo-500/10', accent: 'text-indigo-300', border: 'border-indigo-500/30' },
+            { label: 'Pending Orders', value: orders.filter(o => o.status === 'pending').length, unit: '', icon: Inbox, color: 'from-amber-500 to-orange-600', glow: 'shadow-[0_0_40px_rgba(251,191,36,0.2)]', bg: 'bg-amber-500/10', accent: 'text-amber-300', border: 'border-amber-500/30' },
+            { label: 'Unpaid Amount', value: `₹${(pendingInvoicesTotal / 100000).toFixed(1)}`, unit: 'L', icon: IndianRupee, color: 'from-rose-500 to-red-600', glow: 'shadow-[0_0_40px_rgba(244,63,94,0.2)]', bg: 'bg-rose-500/10', accent: 'text-rose-300', border: 'border-rose-500/30' },
+            { label: 'In Transit', value: orders.filter(o => o.status === 'in_transit' || o.status === 'loading').length, unit: '', icon: Truck, color: 'from-cyan-500 to-blue-600', glow: 'shadow-[0_0_40px_rgba(34,211,238,0.2)]', bg: 'bg-cyan-500/10', accent: 'text-cyan-300', border: 'border-cyan-500/30' },
           ].map((stat, i) => (
-            <div key={i} className={`group bg-white/[0.02] backdrop-blur-xl p-8 rounded-3xl border border-white/5 hover:border-white/10 hover:bg-white/[0.04] transition-all duration-500 ease-out relative overflow-hidden ${stat.glow} hover:-translate-y-1`}>
-              <div className={`absolute -right-10 -top-10 w-32 h-32 ${stat.bg} rounded-full blur-[40px] group-hover:scale-150 transition-transform duration-700 ease-out`}></div>
+            <div key={i} className={`group bg-gradient-to-br from-white/8 to-white/3 backdrop-blur-2xl p-8 rounded-2xl border ${stat.border} hover:border-white/30 transition-all duration-500 relative overflow-hidden ${stat.glow} hover:shadow-[0_10px_50px_rgba(0,0,0,0.4)] hover:-translate-y-1`}>
+              <div className={`absolute -right-12 -top-12 w-40 h-40 bg-gradient-to-br ${stat.color} rounded-full blur-[50px] opacity-20 group-hover:opacity-40 transition-opacity duration-700`}></div>
               <div className="flex flex-col h-full justify-between relative z-10">
-                <div className="flex justify-between items-start mb-6">
-                  <div className={`p-3 rounded-2xl bg-black/40 border border-white/5 shadow-inner`}>
-                    <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                <div className="flex items-start justify-between mb-8">
+                  <div className={`p-3.5 rounded-xl bg-gradient-to-br ${stat.color} shadow-[0_0_30px_rgba(0,0,0,0.3)]`}>
+                    <stat.icon className="w-6 h-6 text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]" />
                   </div>
+                  <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${stat.accent}`}></div>
                 </div>
                 <div>
-                  <h3 className="text-3xl font-black text-white tracking-tight">{stat.value}</h3>
-                  <p className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mt-2">{stat.label}</p>
+                  <div className="flex items-baseline gap-2 mb-3">
+                    <h3 className="text-4xl font-black text-white tracking-tighter">{stat.value}</h3>
+                    {stat.unit && <span className={`text-xs font-bold ${stat.accent} uppercase tracking-widest`}>{stat.unit}</span>}
+                  </div>
+                  <p className="text-zinc-400 text-xs font-bold uppercase tracking-[0.1em]">{stat.label}</p>
                 </div>
               </div>
             </div>
@@ -211,25 +229,30 @@ export default function MalkajgiriB2GCRM() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 flex flex-col overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.3)]">
-            <div className="px-8 py-6 border-b border-white/5 flex justify-between items-center bg-black/20">
-              <h2 className="text-sm font-bold text-white uppercase tracking-widest flex items-center"><Zap className="w-4 h-4 mr-3 text-cyan-400"/> Logistics Feed</h2>
+          {/* Logistics Feed Card */}
+          <div className="bg-gradient-to-br from-white/6 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 flex flex-col overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.4)] relative group">
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
+            <div className="px-8 py-7 border-b border-white/5 flex justify-between items-center bg-gradient-to-r from-white/5 to-transparent">
+              <h2 className="text-sm font-bold text-white uppercase tracking-widest flex items-center gap-3"><Zap className="w-5 h-5 text-cyan-400 animate-pulse"/> Active Orders</h2>
+              <div className="w-2.5 h-2.5 bg-cyan-400 rounded-full animate-pulse"></div>
             </div>
-            <div className="flex-1 overflow-auto p-4">
-              <div className="space-y-2">
-                {orders.length === 0 ? <div className="p-8 text-center text-zinc-600 text-xs font-bold uppercase tracking-wider">No active orders</div> : orders.slice(0, 5).map((order) => (
-                  <div key={order.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.02] hover:bg-white/[0.05] border border-transparent hover:border-white/10 transition-all group">
-                    <div className="flex items-center space-x-4">
-                      <div className="w-2 h-2 rounded-full bg-zinc-700 group-hover:bg-cyan-400 transition-colors"></div>
+            <div className="flex-1 overflow-auto p-6">
+              <div className="space-y-3">
+                {orders.length === 0 ? (
+                  <div className="p-12 text-center text-zinc-500 text-xs font-bold uppercase tracking-wider">No active orders</div>
+                ) : orders.slice(0, 5).map((order) => (
+                  <div key={order.id} className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/[0.08] border border-white/5 hover:border-white/15 transition-all group/item hover:shadow-[0_0_20px_rgba(34,211,238,0.1)]">
+                    <div className="flex items-center gap-4">
+                      <div className="w-2.5 h-2.5 rounded-full bg-cyan-400 group-hover/item:scale-150 transition-transform"></div>
                       <div>
-                        <p className="text-sm font-bold text-zinc-200">{order.profiles?.municipality_name || 'Unknown'}</p>
-                        <p className="text-xs text-zinc-500 font-medium mt-1">{Number(order.volume_requested_liters).toLocaleString()} L</p>
+                        <p className="text-sm font-bold text-white">{order.profiles?.municipality_name || 'Unknown'}</p>
+                        <p className="text-xs text-zinc-400 font-medium mt-1">{Number(order.volume_requested_liters).toLocaleString()} L</p>
                       </div>
                     </div>
-                    <span className={`px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest border backdrop-blur-md ${
-                      order.status === 'pending' ? 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20' : 
-                      order.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-[0_0_15px_rgba(52,211,153,0.1)]' : 
-                      'bg-amber-500/10 text-amber-400 border-amber-500/20 shadow-[0_0_15px_rgba(251,191,36,0.1)]'
+                    <span className={`px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest border backdrop-blur-md transition-all ${
+                      order.status === 'pending' ? 'bg-zinc-600/30 text-zinc-300 border-zinc-500/40 group-hover/item:shadow-[0_0_15px_rgba(160,174,192,0.2)]' :
+                      order.status === 'delivered' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-[0_0_15px_rgba(52,211,153,0.15)]' :
+                      'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_15px_rgba(251,191,36,0.15)]'
                     }`}>
                       {order.status.replace('_', ' ')}
                     </span>
@@ -239,34 +262,38 @@ export default function MalkajgiriB2GCRM() {
             </div>
           </div>
 
-          <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 flex flex-col overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.3)] relative">
-            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-rose-500/20 to-transparent"></div>
-            <div className="px-8 py-6 border-b border-white/5 flex justify-between items-center bg-black/20">
-              <h2 className="text-sm font-bold text-white uppercase tracking-widest flex items-center"><Activity className="w-4 h-4 mr-3 text-rose-500"/> Degradation Monitor</h2>
+          {/* Degradation Monitor Card */}
+          <div className="bg-gradient-to-br from-white/6 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 flex flex-col overflow-hidden shadow-[0_10px_40px_rgba(0,0,0,0.4)] relative group">
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-rose-400/40 to-transparent"></div>
+            <div className="px-8 py-7 border-b border-white/5 flex justify-between items-center bg-gradient-to-r from-white/5 to-transparent">
+              <h2 className="text-sm font-bold text-white uppercase tracking-widest flex items-center gap-3"><Activity className="w-5 h-5 text-rose-400 animate-pulse"/> Quality Monitor</h2>
+              <div className="w-2.5 h-2.5 bg-rose-400 rounded-full animate-pulse"></div>
             </div>
-            <div className="flex-1 overflow-auto p-4">
-              <div className="space-y-2">
-                {inventory.length === 0 ? <div className="p-8 text-center text-zinc-600 text-xs font-bold uppercase tracking-wider">No inventory</div> : inventory.slice(0, 5).map(item => {
+            <div className="flex-1 overflow-auto p-6">
+              <div className="space-y-3">
+                {inventory.length === 0 ? (
+                  <div className="p-12 text-center text-zinc-500 text-xs font-bold uppercase tracking-wider">No inventory</div>
+                ) : inventory.slice(0, 5).map(item => {
                   const { daysOld, strength } = calculateDegradation(item.received_at);
                   const isWarning = daysOld > 20;
                   return (
-                    <div key={item.id} className={`flex items-center justify-between p-4 rounded-2xl border transition-all ${
-                      isWarning ? 'bg-rose-500/5 border-rose-500/20 hover:bg-rose-500/10' : 'bg-white/[0.02] border-transparent hover:border-white/10 hover:bg-white/[0.05]'
+                    <div key={item.id} className={`flex items-center justify-between p-4 rounded-xl border transition-all hover:shadow-[0_0_20px_rgba(0,0,0,0.3)] ${
+                      isWarning ? 'bg-rose-500/10 border-rose-500/40 hover:bg-rose-500/15' : 'bg-white/5 border-white/5 hover:bg-white/[0.08] hover:border-white/15'
                     }`}>
-                      <div className="flex items-center space-x-4">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs ${isWarning ? 'bg-rose-500/20 text-rose-400' : 'bg-white/5 text-zinc-400'}`}>
+                      <div className="flex items-center gap-4">
+                        <div className={`w-10 h-10 rounded-lg flex items-center justify-center font-black text-xs transition-all ${isWarning ? 'bg-rose-500/30 text-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.3)]' : 'bg-white/10 text-zinc-300'}`}>
                           {item.batch_number.split('-').pop()}
                         </div>
                         <div>
-                          <p className="text-sm font-bold text-zinc-200">{item.batch_number}</p>
-                          <p className="text-xs text-zinc-500 font-medium mt-1">Age: {daysOld} days</p>
+                          <p className="text-sm font-bold text-white">{item.batch_number}</p>
+                          <p className="text-xs text-zinc-400 font-medium mt-1">{daysOld} days old</p>
                         </div>
                       </div>
-                      <div className={`flex flex-col items-end`}>
-                         <span className={`text-lg font-black tracking-tight ${isWarning ? 'text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]' : 'text-emerald-400'}`}>
+                      <div className="flex flex-col items-end">
+                         <span className={`text-lg font-black tracking-tight transition-all ${isWarning ? 'text-rose-300 drop-shadow-[0_0_8px_rgba(244,63,94,0.6)]' : 'text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]'}`}>
                            {strength}%
                          </span>
-                         <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-600 mt-1">Purity</span>
+                         <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 mt-1.5">Purity</span>
                       </div>
                     </div>
                   );
@@ -302,40 +329,63 @@ export default function MalkajgiriB2GCRM() {
     ];
 
     return (
-      <div className="space-y-8 animate-in slide-in-from-bottom-8 fade-in duration-1000 ease-out">
-        <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 p-8 shadow-[0_8px_32px_rgba(0,0,0,0.3)] relative">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 space-y-4 md:space-y-0">
-            <h2 className="text-sm font-bold text-white uppercase tracking-widest flex items-center"><BadgeIndianRupee className="w-4 h-4 mr-3 text-emerald-400"/> Revenue Lifecycle</h2>
-            <div className="flex space-x-6 text-sm">
-               <div className="flex items-center"><div className="w-3 h-3 rounded-full bg-[#10b981] mr-2 shadow-[0_0_10px_#10b981]"></div><span className="text-zinc-300 font-bold">₹{totalPaid.toLocaleString('en-IN')} Collected</span></div>
-               <div className="flex items-center"><div className="w-3 h-3 rounded-full bg-[#f43f5e] mr-2 shadow-[0_0_10px_#f43f5e]"></div><span className="text-zinc-300 font-bold">₹{totalPending.toLocaleString('en-IN')} Pending</span></div>
+      <div className="space-y-10 animate-in slide-in-from-bottom-8 fade-in duration-1000 ease-out">
+        {/* Revenue Card */}
+        <div className="bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 p-10 shadow-[0_10px_40px_rgba(0,0,0,0.4)] relative overflow-hidden group">
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent"></div>
+          <div className="absolute -right-20 -top-20 w-80 h-80 bg-emerald-500/10 rounded-full blur-[80px] opacity-30 group-hover:opacity-50 transition-opacity duration-700 pointer-events-none"></div>
+
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6 relative z-10">
+            <div>
+              <h2 className="text-lg font-bold text-white uppercase tracking-widest flex items-center gap-3"><BadgeIndianRupee className="w-5 h-5 text-emerald-400"/> Revenue Analytics</h2>
+              <p className="text-zinc-400 text-xs font-medium mt-2">Financial performance overview</p>
+            </div>
+            <div className="flex gap-6 bg-black/30 px-6 py-3 rounded-xl border border-white/5">
+               <div className="flex items-center gap-3">
+                 <div className="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.6)]"></div>
+                 <div className="flex flex-col">
+                   <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Collected</span>
+                   <span className="text-lg font-black text-white mt-1">₹{(totalPaid / 100000).toFixed(1)}L</span>
+                 </div>
+               </div>
+               <div className="w-px bg-white/10"></div>
+               <div className="flex items-center gap-3">
+                 <div className="w-3.5 h-3.5 rounded-full bg-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.6)]"></div>
+                 <div className="flex flex-col">
+                   <span className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Pending</span>
+                   <span className="text-lg font-black text-white mt-1">₹{(totalPending / 100000).toFixed(1)}L</span>
+                 </div>
+               </div>
             </div>
           </div>
-          <div className="w-full">
-            <ResponsiveContainer width="100%" height={250} minWidth={0}>
+          <div className="w-full relative z-10">
+            <ResponsiveContainer width="100%" height={260} minWidth={0}>
               <PieChart>
-                <Pie data={financeData} cx="50%" cy="50%" innerRadius={80} outerRadius={110} paddingAngle={5} dataKey="value" stroke="none">
+                <Pie data={financeData} cx="50%" cy="50%" innerRadius={90} outerRadius={130} paddingAngle={6} dataKey="value" stroke="none">
                   {financeData.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value) => `₹${value.toLocaleString('en-IN')}`} contentStyle={{backgroundColor: '#000', border: '1px solid #333', borderRadius: '12px'}} />
+                <Tooltip formatter={(value) => `₹${(value / 100000).toFixed(1)}L`} contentStyle={{backgroundColor: '#1a1a2e', border: '1px solid #4a4a6a', borderRadius: '12px', color: '#fff'}} />
               </PieChart>
             </ResponsiveContainer>
           </div>
         </div>
 
+        {/* Chart Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 p-8 shadow-[0_8px_32px_rgba(0,0,0,0.3)] relative">
-            <h2 className="text-sm font-bold text-white uppercase tracking-widest flex items-center mb-8"><BarChart3 className="w-4 h-4 mr-3 text-indigo-400"/> Volume by Municipality</h2>
+          {/* Volume Chart */}
+          <div className="bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 p-8 shadow-[0_10px_40px_rgba(0,0,0,0.4)] relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-400/40 to-transparent"></div>
+            <h2 className="text-lg font-bold text-white uppercase tracking-widest flex items-center gap-3 mb-8"><BarChart3 className="w-5 h-5 text-indigo-400"/> Volume Distribution</h2>
             <div className="w-full">
-              <ResponsiveContainer width="100%" height={300} minWidth={0}>
-                <BarChart data={barData}>
+              <ResponsiveContainer width="100%" height={320} minWidth={0}>
+                <BarChart data={barData} margin={{ bottom: 20 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#333" vertical={false} />
-                  <XAxis dataKey="name" stroke="#888" fontSize={10} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#888" fontSize={10} tickLine={false} axisLine={false} />
-                  <Tooltip cursor={{fill: '#222'}} contentStyle={{backgroundColor: '#000', border: '1px solid #333', borderRadius: '12px'}} />
-                  <Bar dataKey="volume" fill="#6366f1" radius={[4, 4, 0, 0]}>
+                  <XAxis dataKey="name" stroke="#888" fontSize={11} tickLine={false} axisLine={false} angle={-45} textAnchor="end" height={80} />
+                  <YAxis stroke="#888" fontSize={11} tickLine={false} axisLine={false} />
+                  <Tooltip cursor={{fill: 'rgba(99, 102, 241, 0.1)'}} contentStyle={{backgroundColor: '#1a1a2e', border: '1px solid #4a4a6a', borderRadius: '12px', color: '#fff'}} />
+                  <Bar dataKey="volume" fill="#6366f1" radius={[8, 8, 0, 0]} isAnimationActive={true}>
                     {barData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#6366f1' : '#818cf8'} />
                     ))}
@@ -345,17 +395,19 @@ export default function MalkajgiriB2GCRM() {
             </div>
           </div>
 
-          <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 p-8 shadow-[0_8px_32px_rgba(0,0,0,0.3)] relative">
-            <h2 className="text-sm font-bold text-white uppercase tracking-widest flex items-center mb-8"><Activity className="w-4 h-4 mr-3 text-emerald-400"/> Global Order Status</h2>
+          {/* Status Chart */}
+          <div className="bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 p-8 shadow-[0_10px_40px_rgba(0,0,0,0.4)] relative overflow-hidden">
+            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
+            <h2 className="text-lg font-bold text-white uppercase tracking-widest flex items-center gap-3 mb-8"><Activity className="w-5 h-5 text-cyan-400"/> Order Status</h2>
             <div className="w-full">
-              <ResponsiveContainer width="100%" height={300} minWidth={0}>
+              <ResponsiveContainer width="100%" height={320} minWidth={0}>
                 <PieChart>
-                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={80} outerRadius={110} paddingAngle={5} dataKey="value" stroke="none">
+                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={80} outerRadius={120} paddingAngle={6} dataKey="value" stroke="none">
                     {pieData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{backgroundColor: '#000', border: '1px solid #333', borderRadius: '12px'}} />
+                  <Tooltip contentStyle={{backgroundColor: '#1a1a2e', border: '1px solid #4a4a6a', borderRadius: '12px', color: '#fff'}} />
                   <Legend verticalAlign="bottom" height={36} iconType="circle" wrapperStyle={{fontSize: '12px', color: '#888'}}/>
                 </PieChart>
               </ResponsiveContainer>
@@ -395,57 +447,60 @@ export default function MalkajgiriB2GCRM() {
     };
 
     return (
-      <div className="space-y-6 animate-in slide-in-from-bottom-8 fade-in duration-1000 relative">
-        <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] overflow-hidden">
-          <div className="px-8 py-6 border-b border-white/5 bg-black/20 flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+      <div className="space-y-8 animate-in slide-in-from-bottom-8 fade-in duration-1000 relative">
+        <div className="bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.4)] overflow-hidden relative group">
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent"></div>
+
+          <div className="px-10 py-8 border-b border-white/10 bg-gradient-to-r from-white/5 to-transparent flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
             <div>
-              <h2 className="text-xl font-black text-white tracking-tight">Order Approvals</h2>
-              <p className="text-xs font-medium text-zinc-500 mt-1 uppercase tracking-wider">Execute FIFO inventory deduction & Invoice generation</p>
+              <h2 className="text-xl font-black text-white tracking-tight">Request Processing</h2>
+              <p className="text-xs font-medium text-zinc-400 mt-2 uppercase tracking-wider">Validate & dispatch inventory allocation</p>
             </div>
-            <div className="flex items-center space-x-3 bg-black/40 px-4 py-2.5 border border-white/10 rounded-2xl shadow-inner">
-              <Zap className="w-4 h-4 text-indigo-400"/>
-              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">Rate Base</span>
-              <div className="w-px h-4 bg-white/10 mx-2"></div>
-              <span className="text-sm font-bold text-emerald-400">₹</span>
-              <input type="number" value={pricePerLiter} onChange={e => setPricePerLiter(Number(e.target.value))} className="w-12 outline-none font-black text-white bg-transparent text-center" />
-              <span className="text-xs text-zinc-600 font-bold uppercase">/ L</span>
+            <div className="flex items-center gap-3 bg-black/40 px-5 py-3 border border-white/10 rounded-xl shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+              <Zap className="w-5 h-5 text-amber-400 animate-pulse"/>
+              <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Unit Price</span>
+              <div className="w-px h-5 bg-white/10 mx-3"></div>
+              <span className="text-sm font-black text-emerald-400">₹</span>
+              <input type="number" value={pricePerLiter} onChange={e => setPricePerLiter(Number(e.target.value))} className="w-16 outline-none font-black text-white bg-transparent text-center" />
+              <span className="text-xs text-zinc-500 font-bold uppercase">/ L</span>
             </div>
           </div>
-          <div className="p-6 overflow-auto">
-            <div className="space-y-3 min-w-[800px]">
-              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-white/5">
+
+          <div className="p-8 overflow-auto max-h-[650px]">
+            <div className="space-y-3 min-w-[900px]">
+              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[9px] font-black text-zinc-500 uppercase tracking-[0.15em] border-b border-white/5 sticky top-0 bg-slate-950/50 backdrop-blur z-10">
                 <div className="col-span-3">Municipality</div>
-                <div className="col-span-2">Req. Volume</div>
-                <div className="col-span-2">Invoice Value</div>
-                <div className="col-span-2">Stock Check</div>
+                <div className="col-span-2">Volume</div>
+                <div className="col-span-2">Invoice</div>
+                <div className="col-span-2">Stock</div>
                 <div className="col-span-3 text-right">Action</div>
               </div>
-              
+
               {pendingOrders.length === 0 ? (
-                <div className="py-20 flex flex-col items-center justify-center text-zinc-600">
-                  <Inbox className="w-12 h-12 mb-4 opacity-20"/>
-                  <span className="text-xs font-bold uppercase tracking-widest">System Clear - No Pending Requests</span>
+                <div className="py-24 flex flex-col items-center justify-center text-zinc-600">
+                  <Inbox className="w-14 h-14 mb-4 opacity-20"/>
+                  <span className="text-xs font-bold uppercase tracking-widest">No pending requests</span>
                 </div>
               ) : pendingOrders.map(order => {
                 const requiredVol = Number(order.volume_requested_liters);
                 const hasStock = totalAvailableStock >= requiredVol;
                 return (
-                  <div key={order.id} className="grid grid-cols-12 gap-4 items-center px-6 py-5 bg-white/[0.02] border border-white/5 hover:border-white/10 hover:bg-white/[0.04] rounded-2xl transition-all group">
-                    <div className="col-span-3 font-bold text-zinc-200">{order.profiles?.municipality_name}</div>
+                  <div key={order.id} className="grid grid-cols-12 gap-4 items-center px-6 py-5 bg-white/5 border border-white/5 hover:border-white/15 hover:bg-white/[0.08] rounded-xl transition-all group/row shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+                    <div className="col-span-3 font-bold text-white text-sm">{order.profiles?.municipality_name}</div>
                     <div className="col-span-2">
-                      <span className="inline-block px-3 py-1.5 bg-black/40 rounded-lg text-sm font-black text-white border border-white/5 shadow-inner">
-                        {requiredVol.toLocaleString()} <span className="text-zinc-600 text-xs">L</span>
+                      <span className="inline-block px-3.5 py-2 bg-black/30 rounded-lg text-sm font-black text-indigo-300 border border-indigo-500/20 shadow-[0_0_15px_rgba(99,102,241,0.1)]">
+                        {requiredVol.toLocaleString()} <span className="text-indigo-500 text-xs font-bold">L</span>
                       </span>
                     </div>
-                    <div className="col-span-2 font-black text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">₹ {(requiredVol * pricePerLiter).toLocaleString('en-IN')}</div>
+                    <div className="col-span-2 font-black text-emerald-400 text-base drop-shadow-[0_0_10px_rgba(52,211,153,0.4)]">₹ {(requiredVol * pricePerLiter / 100000).toFixed(2)}L</div>
                     <div className="col-span-2">
-                      {hasStock ? 
-                        <span className="inline-flex items-center text-emerald-400 font-bold text-[10px] uppercase tracking-widest bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl shadow-[0_0_15px_rgba(52,211,153,0.1)]"><CheckCircle2 className="w-3.5 h-3.5 mr-2" /> Cleared</span> : 
-                        <span className="inline-flex items-center text-rose-400 font-bold text-[10px] uppercase tracking-widest bg-rose-500/10 border border-rose-500/20 px-3 py-1.5 rounded-xl shadow-[0_0_15px_rgba(244,63,94,0.1)]"><AlertTriangle className="w-3.5 h-3.5 mr-2" /> Deficit</span>
+                      {hasStock ?
+                        <span className="inline-flex items-center gap-1.5 text-emerald-300 font-bold text-[9px] uppercase tracking-widest bg-emerald-500/15 border border-emerald-500/40 px-3 py-2 rounded-lg shadow-[0_0_15px_rgba(52,211,153,0.15)]"><CheckCircle2 className="w-3.5 h-3.5" /> OK</span> :
+                        <span className="inline-flex items-center gap-1.5 text-rose-300 font-bold text-[9px] uppercase tracking-widest bg-rose-500/15 border border-rose-500/40 px-3 py-2 rounded-lg shadow-[0_0_15px_rgba(244,63,94,0.15)]"><AlertTriangle className="w-3.5 h-3.5" /> Low</span>
                       }
                     </div>
                     <div className="col-span-3 flex justify-end">
-                      <button onClick={() => handleApproveAndDispatch(order)} disabled={!hasStock || actionLoading} className={`px-6 py-3 rounded-xl font-bold text-xs uppercase tracking-widest transition-all flex items-center justify-center space-x-2 active:scale-95 ${hasStock ? 'bg-white text-black shadow-[0_0_20px_rgba(255,255,255,0.15)] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] hover:-translate-y-0.5' : 'bg-white/5 text-zinc-600 cursor-not-allowed border border-white/5'}`}>
+                      <button onClick={() => handleApproveAndDispatch(order)} disabled={!hasStock || actionLoading} className={`px-6 py-2.5 rounded-lg font-bold text-xs uppercase tracking-widest transition-all flex items-center gap-2 active:scale-95 ${hasStock ? 'bg-gradient-to-r from-emerald-500 to-emerald-600 text-white shadow-[0_0_20px_rgba(52,211,153,0.3)] hover:shadow-[0_0_30px_rgba(52,211,153,0.5)] hover:-translate-y-0.5' : 'bg-white/10 text-zinc-500 cursor-not-allowed border border-white/5'}`}>
                         {actionLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <><Check className="w-4 h-4" /> <span>Approve</span></>}
                       </button>
                     </div>
@@ -474,91 +529,93 @@ export default function MalkajgiriB2GCRM() {
     };
 
     return (
-      <div className="space-y-6 animate-in slide-in-from-bottom-8 fade-in duration-1000 relative">
-        <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] overflow-hidden">
-          <div className="px-8 py-6 border-b border-white/5 bg-black/20 flex justify-between items-center">
+      <div className="space-y-8 animate-in slide-in-from-bottom-8 fade-in duration-1000 relative">
+        <div className="bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.4)] overflow-hidden relative group">
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
+
+          <div className="px-10 py-8 border-b border-white/10 bg-gradient-to-r from-white/5 to-transparent flex justify-between items-start">
             <div>
-              <h2 className="text-xl font-black text-white tracking-tight">Active Fleet Control</h2>
-              <p className="text-xs font-medium text-zinc-500 mt-1 uppercase tracking-wider">Manage transit, invoices, and financial receivables</p>
+              <h2 className="text-xl font-black text-white tracking-tight">Fleet Operations</h2>
+              <p className="text-xs font-medium text-zinc-400 mt-2 uppercase tracking-wider">Real-time dispatch & delivery management</p>
             </div>
           </div>
-          <div className="p-6 overflow-auto max-h-[700px] custom-scrollbar">
-            <div className="space-y-3 min-w-[1000px]">
-              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-white/5">
+          <div className="p-8 overflow-auto max-h-[700px] custom-scrollbar">
+            <div className="space-y-3 min-w-[1100px]">
+              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[9px] font-black text-zinc-500 uppercase tracking-[0.15em] border-b border-white/5 sticky top-0 bg-slate-950/50 backdrop-blur z-10">
                 <div className="col-span-2">Destination</div>
-                <div className="col-span-3">Logistics Telemetry</div>
+                <div className="col-span-3">Vehicle & Driver</div>
                 <div className="col-span-2">Status</div>
-                <div className="col-span-2">Financials</div>
-                <div className="col-span-3 text-right">Action</div>
+                <div className="col-span-2">Payment</div>
+                <div className="col-span-3 text-right">Options</div>
               </div>
               
               {activeDispatchOrders.length === 0 ? (
-                <div className="py-20 flex flex-col items-center justify-center text-zinc-600">
-                  <Truck className="w-12 h-12 mb-4 opacity-20"/>
-                  <span className="text-xs font-bold uppercase tracking-widest">No Fleets Airborne</span>
+                <div className="py-24 flex flex-col items-center justify-center text-zinc-600">
+                  <Truck className="w-14 h-14 mb-4 opacity-20"/>
+                  <span className="text-xs font-bold uppercase tracking-widest">All fleets delivered</span>
                 </div>
               ) : activeDispatchOrders.map(order => {
                 const invoice = order.invoices?.[0];
                 return (
-                  <div key={order.id} className="grid grid-cols-12 gap-4 items-center px-6 py-5 bg-white/[0.02] border border-white/5 hover:border-white/10 hover:bg-white/[0.04] rounded-2xl transition-all group">
-                    <div className="col-span-2 font-bold text-zinc-200">{order.profiles?.municipality_name}</div>
+                  <div key={order.id} className="grid grid-cols-12 gap-4 items-center px-6 py-5 bg-white/5 border border-white/5 hover:border-white/15 hover:bg-white/[0.08] rounded-xl transition-all shadow-[0_0_20px_rgba(0,0,0,0.1)]">
+                    <div className="col-span-2 font-bold text-white text-sm">{order.profiles?.municipality_name}</div>
                     <div className="col-span-3">
                       {order.tanker_number ? (
-                        <div className="flex flex-col">
-                          <span className="font-black text-indigo-300 tracking-wider font-mono bg-indigo-500/10 px-2 py-1 rounded-md w-max border border-indigo-500/20">{order.tanker_number}</span>
-                          <span className="text-zinc-500 text-xs mt-1.5 font-medium">{order.driver_name} <span className="text-zinc-700 mx-1">•</span> {order.driver_phone}</span>
+                        <div className="flex flex-col gap-1.5">
+                          <span className="font-black text-indigo-300 tracking-wider font-mono bg-indigo-500/20 px-3 py-1.5 rounded-lg w-max border border-indigo-500/30 text-sm shadow-[0_0_15px_rgba(99,102,241,0.2)]">{order.tanker_number}</span>
+                          <span className="text-zinc-300 text-xs font-bold">{order.driver_name} <span className="text-zinc-600 mx-1.5">•</span> {order.driver_phone}</span>
                         </div>
-                      ) : <span className="inline-flex items-center px-3 py-1.5 rounded-xl text-[10px] uppercase tracking-widest font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-[0_0_15px_rgba(251,191,36,0.1)] animate-pulse">Awaiting Assignment</span>}
+                      ) : <span className="inline-flex items-center px-3 py-2 rounded-lg text-[9px] uppercase tracking-widest font-black bg-amber-500/15 text-amber-300 border border-amber-500/40 shadow-[0_0_15px_rgba(251,191,36,0.1)] animate-pulse">No Assignment</span>}
                     </div>
                     <div className="col-span-2">
-                      <span className={`px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest border backdrop-blur-md ${
-                        order.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-[0_0_15px_rgba(52,211,153,0.1)]' : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20 shadow-[0_0_15px_rgba(34,211,238,0.1)]'
+                      <span className={`px-3 py-2 rounded-lg text-[9px] font-black uppercase tracking-widest border backdrop-blur-md inline-block ${
+                        order.status === 'delivered' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-[0_0_15px_rgba(52,211,153,0.15)]' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40 shadow-[0_0_15px_rgba(34,211,238,0.15)]'
                       }`}>
                         {order.status.replace('_', ' ')}
                       </span>
                     </div>
                     <div className="col-span-2">
                       {invoice ? (
-                        <div className="flex flex-col">
-                          <span className="font-black text-white">₹{Number(invoice.amount_inr).toLocaleString('en-IN')}</span>
-                          <span className={`text-[10px] font-bold uppercase tracking-widest mt-1 ${invoice.is_paid ? 'text-emerald-400' : 'text-rose-400'}`}>
-                            {invoice.is_paid ? 'Paid' : 'Pending Receipt'}
+                        <div className="flex flex-col gap-1">
+                          <span className="font-black text-emerald-400 text-base drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">₹{(Number(invoice.amount_inr) / 100000).toFixed(2)}L</span>
+                          <span className={`text-[9px] font-black uppercase tracking-widest ${invoice.is_paid ? 'text-emerald-400' : 'text-rose-400'}`}>
+                            {invoice.is_paid ? '✓ Paid' : '○ Pending'}
                           </span>
                         </div>
-                      ) : <span className="text-xs text-zinc-600 font-bold uppercase tracking-widest">No Invoice</span>}
+                      ) : <span className="text-xs text-zinc-600 font-bold uppercase tracking-widest">-</span>}
                     </div>
-                    <div className="col-span-3 flex justify-end space-x-2">
+                    <div className="col-span-3 flex justify-end gap-2">
                       {invoice ? (
                         <>
                           <button onClick={() => handleDownloadInvoice(order)} disabled={isGeneratingPdf === order.id}
-                            className="bg-white/5 border border-white/10 text-zinc-300 hover:border-indigo-400 hover:text-indigo-400 shadow-sm w-9 h-9 rounded-xl flex items-center justify-center transition-all active:scale-95">
+                            className="bg-white/10 border border-white/15 text-zinc-300 hover:border-indigo-500 hover:text-indigo-300 hover:bg-indigo-500/10 shadow-sm w-9 h-9 rounded-lg flex items-center justify-center transition-all active:scale-95">
                             {isGeneratingPdf === order.id ? <RefreshCw className="w-4 h-4 animate-spin"/> : <FileDown className="w-4 h-4" />}
                           </button>
-                          
+
                           {!invoice.is_paid && (
                             <button onClick={() => handleMarkAsPaid(invoice.id)} disabled={actionLoading}
-                              className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-white shadow-[0_0_15px_rgba(52,211,153,0.1)] px-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all active:scale-95 flex items-center">
-                              {actionLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <><CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Paid</>}
+                              className="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500 hover:text-white shadow-[0_0_15px_rgba(52,211,153,0.15)] px-3 py-2 rounded-lg text-[9px] font-bold uppercase tracking-widest transition-all active:scale-95 flex items-center gap-1.5">
+                              {actionLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <><CheckCircle2 className="w-3.5 h-3.5" /> Paid</>}
                             </button>
                           )}
                         </>
                       ) : (
                         <button onClick={async () => {
-                          await supabase.from('invoices').insert([{ 
-                            order_id: order.id, 
-                            invoice_number: `INV-${Math.floor(Date.now() / 1000)}`, 
-                            amount_inr: Number(order.volume_requested_liters) * pricePerLiter 
+                          await supabase.from('invoices').insert([{
+                            order_id: order.id,
+                            invoice_number: `INV-${Math.floor(Date.now() / 1000)}`,
+                            amount_inr: Number(order.volume_requested_liters) * pricePerLiter
                           }]);
                           fetchAllDashboardData(role, profile.id);
-                        }} className="bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-indigo-500 hover:text-white transition-all">
-                          Gen Invoice
+                        }} className="bg-indigo-500/15 border border-indigo-500/40 text-indigo-300 px-3 py-2 rounded-lg text-[9px] font-bold uppercase tracking-widest hover:bg-indigo-500 hover:text-white transition-all active:scale-95">
+                          Generate
                         </button>
                       )}
 
                       {order.status !== 'delivered' && (
-                        <button onClick={() => { setEditingOrder(order); setUpdateForm({ status: order.status, tanker_number: order.tanker_number || '', driver_name: order.driver_name || '', driver_phone: order.driver_phone || '' }); }} 
-                          className="bg-white text-black hover:bg-zinc-200 shadow-[0_0_15px_rgba(255,255,255,0.2)] px-3 rounded-xl font-bold text-[10px] uppercase tracking-widest transition-all active:scale-95 inline-flex items-center">
-                          <Edit2 className="w-3.5 h-3.5 mr-1" /> Fleet
+                        <button onClick={() => { setEditingOrder(order); setUpdateForm({ status: order.status, tanker_number: order.tanker_number || '', driver_name: order.driver_name || '', driver_phone: order.driver_phone || '' }); }}
+                          className="bg-white/10 text-white hover:bg-white/20 border border-white/10 hover:border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)] px-3 py-2 rounded-lg font-bold text-[9px] uppercase tracking-widest transition-all active:scale-95 inline-flex items-center gap-1.5">
+                          <Edit2 className="w-3.5 h-3.5" /> Edit
                         </button>
                       )}
                     </div>
@@ -570,15 +627,17 @@ export default function MalkajgiriB2GCRM() {
         </div>
 
         {editingOrder && (
-          <div className="fixed inset-0 bg-black/80 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-            <div className="bg-[#0a0a0a] rounded-[2rem] shadow-[0_0_100px_rgba(0,0,0,1)] border border-white/10 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-400 ease-out relative">
-              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent"></div>
-              <div className="px-8 py-6 flex justify-between items-center bg-white/[0.02] border-b border-white/5">
+          <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
+            <div className="bg-gradient-to-br from-white/10 to-white/5 rounded-2xl shadow-[0_20px_80px_rgba(0,0,0,0.8)] border border-white/15 w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-400 ease-out relative">
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-400/50 to-transparent"></div>
+              <div className="absolute -right-20 -top-20 w-60 h-60 bg-indigo-500/20 rounded-full blur-[60px] opacity-30 pointer-events-none"></div>
+
+              <div className="px-8 py-7 flex justify-between items-center bg-gradient-to-r from-white/5 to-transparent border-b border-white/10 relative z-10">
                 <div>
-                  <h3 className="text-xl font-black text-white tracking-tight">Fleet Parameter Update</h3>
-                  <p className="text-[10px] font-bold text-indigo-400 mt-1 uppercase tracking-widest">{editingOrder.profiles?.municipality_name}</p>
+                  <h3 className="text-lg font-black text-white tracking-tight">Dispatch Configuration</h3>
+                  <p className="text-[10px] font-bold text-indigo-300 mt-2 uppercase tracking-widest">{editingOrder.profiles?.municipality_name}</p>
                 </div>
-                <button onClick={() => setEditingOrder(null)} className="w-10 h-10 flex items-center justify-center rounded-full bg-white/5 text-zinc-400 hover:bg-rose-500/20 hover:text-rose-400 hover:border-rose-500/30 border border-transparent transition-all"><X className="w-5 h-5" /></button>
+                <button onClick={() => setEditingOrder(null)} className="w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 text-zinc-400 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/30 border border-transparent transition-all"><X className="w-5 h-5" /></button>
               </div>
               <form onSubmit={handleUpdateOrder} className="p-8 space-y-6">
                 <div className="group">
@@ -624,20 +683,22 @@ export default function MalkajgiriB2GCRM() {
       e.preventDefault();
       setActionLoading(true);
       const { error } = await supabase.from('inventory').insert([{ batch_number: newBatch.batch_number, initial_volume_liters: Number(newBatch.volume), current_volume_liters: Number(newBatch.volume), concentration_percentage: 10.0 }]);
-      if (!error) { setNewBatch({ batch_number: '', volume: '' }); fetchAllDashboardData(role, profile.id); } 
+      if (!error) { setNewBatch({ batch_number: '', volume: '' }); fetchAllDashboardData(role, profile.id); }
       else alert(error.message);
       setActionLoading(false);
     };
 
     return (
       <div className="space-y-8 animate-in slide-in-from-bottom-8 fade-in duration-1000 grid grid-cols-1 xl:grid-cols-3 gap-8">
-        <div className="xl:col-span-1 bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] h-fit overflow-hidden relative">
-          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent"></div>
-          <div className="px-8 py-6 border-b border-white/5 bg-black/20">
-            <h2 className="text-xl font-black text-white tracking-tight">Intake Shipment</h2>
-            <p className="text-xs font-medium text-zinc-500 mt-1 uppercase tracking-wider">Log manufacturer supply chain</p>
+        <div className="xl:col-span-1 bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.4)] h-fit overflow-hidden relative group">
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent"></div>
+          <div className="absolute -right-16 -top-16 w-56 h-56 bg-emerald-500/15 rounded-full blur-[60px] opacity-30 group-hover:opacity-50 transition-opacity duration-700 pointer-events-none"></div>
+
+          <div className="px-8 py-7 border-b border-white/10 bg-gradient-to-r from-white/5 to-transparent relative z-10">
+            <h2 className="text-lg font-black text-white tracking-tight">New Shipment</h2>
+            <p className="text-xs font-medium text-zinc-400 mt-2 uppercase tracking-wider">Register inventory batch</p>
           </div>
-          <form onSubmit={handleAddBatch} className="p-8 space-y-6">
+          <form onSubmit={handleAddBatch} className="p-8 space-y-7 relative z-10">
             <div className="group">
               <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-3 group-focus-within:text-emerald-400 transition-colors">Batch Reference</label>
               <input required type="text" value={newBatch.batch_number} onChange={e => setNewBatch({...newBatch, batch_number: e.target.value.toUpperCase()})} className="w-full px-5 py-4 bg-black/40 border border-white/10 rounded-2xl outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500 uppercase font-mono font-bold text-white shadow-inner transition-all placeholder:text-zinc-700" placeholder="TS-B-001" />
@@ -655,52 +716,57 @@ export default function MalkajgiriB2GCRM() {
           </form>
         </div>
 
-        <div className="xl:col-span-2 bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] overflow-hidden flex flex-col">
-          <div className="px-8 py-6 border-b border-white/5 bg-black/20 flex justify-between items-center">
-            <h2 className="text-xl font-black text-white tracking-tight">Master Stock Ledger</h2>
-            <div className="w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_10px_rgba(52,211,153,0.8)] animate-pulse"></div>
+        <div className="xl:col-span-2 bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.4)] overflow-hidden flex flex-col relative">
+          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent"></div>
+
+          <div className="px-8 py-7 border-b border-white/10 bg-gradient-to-r from-white/5 to-transparent flex justify-between items-center">
+            <div>
+              <h2 className="text-lg font-black text-white tracking-tight">Stock Ledger</h2>
+              <p className="text-xs font-medium text-zinc-400 mt-2 uppercase tracking-wider">Real-time inventory tracking</p>
+            </div>
+            <div className="w-2.5 h-2.5 bg-cyan-400 rounded-full shadow-[0_0_12px_rgba(34,211,238,0.8)] animate-pulse"></div>
           </div>
-          <div className="flex-1 overflow-auto max-h-[600px]">
-            <div className="space-y-3 min-w-[700px] p-6">
-              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-white/5 sticky top-0 bg-[#0a0a0a]/90 backdrop-blur z-10">
+          <div className="flex-1 overflow-auto max-h-[600px] custom-scrollbar">
+            <div className="space-y-3 min-w-[750px] p-6">
+              <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[9px] font-black text-zinc-500 uppercase tracking-[0.15em] border-b border-white/5 sticky top-0 bg-slate-950/50 backdrop-blur z-10">
                 <div className="col-span-3">Batch ID</div>
-                <div className="col-span-4">Remaining Volume Metrics</div>
-                <div className="col-span-3">Degradation Ticks</div>
+                <div className="col-span-4">Volume Metrics</div>
+                <div className="col-span-3">Age (Days)</div>
                 <div className="col-span-2 text-right">Purity</div>
               </div>
               
               {inventory.length === 0 ? (
-                <div className="py-20 flex flex-col items-center justify-center text-zinc-600">
-                  <Database className="w-12 h-12 mb-4 opacity-20"/>
-                  <span className="text-xs font-bold uppercase tracking-widest">Null Ledger</span>
+                <div className="py-24 flex flex-col items-center justify-center text-zinc-600">
+                  <Database className="w-14 h-14 mb-4 opacity-20"/>
+                  <span className="text-xs font-bold uppercase tracking-widest">No batches registered</span>
                 </div>
               ) : inventory.map(item => {
                 const { daysOld, strength } = calculateDegradation(item.received_at);
                 const isWarning = daysOld > 20;
                 const percentLeft = (Number(item.current_volume_liters) / Number(item.initial_volume_liters)) * 100;
-                
+
                 return (
-                  <div key={item.id} className={`grid grid-cols-12 gap-4 items-center px-6 py-5 rounded-2xl border transition-all ${
-                    isWarning ? 'bg-rose-500/5 border-rose-500/20 hover:bg-rose-500/10' : 'bg-white/[0.02] border-white/5 hover:border-white/10 hover:bg-white/[0.04]'
+                  <div key={item.id} className={`grid grid-cols-12 gap-4 items-center px-6 py-5 rounded-lg border transition-all shadow-[0_0_15px_rgba(0,0,0,0.1)] ${
+                    isWarning ? 'bg-rose-500/10 border-rose-500/40 hover:bg-rose-500/15' : 'bg-white/5 border-white/5 hover:bg-white/[0.08] hover:border-white/15'
                   }`}>
-                    <div className="col-span-3 font-mono font-bold text-zinc-200">{item.batch_number}</div>
+                    <div className="col-span-3 font-mono font-bold text-white text-sm">{item.batch_number}</div>
                     <div className="col-span-4 pr-6">
-                      <div className="flex flex-col space-y-2">
+                      <div className="flex flex-col gap-2.5">
                         <div className="flex justify-between items-end">
-                          <span className="text-white font-black">{Number(item.current_volume_liters).toLocaleString()} L</span>
-                          <span className="text-zinc-600 font-medium text-[10px] uppercase tracking-widest">/ {Number(item.initial_volume_liters).toLocaleString()} L</span>
+                          <span className="text-white font-black text-sm">{Number(item.current_volume_liters).toLocaleString()} L</span>
+                          <span className="text-zinc-500 font-medium text-[10px] uppercase tracking-widest">/ {Number(item.initial_volume_liters).toLocaleString()} L</span>
                         </div>
-                        <div className="w-full h-1.5 bg-black/50 rounded-full overflow-hidden border border-white/5">
-                          <div className={`h-full rounded-full relative ${percentLeft < 20 ? 'bg-rose-500 shadow-[0_0_10px_rgba(244,63,94,0.5)]' : 'bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]'}`} style={{width: `${percentLeft}%`}}>
+                        <div className="w-full h-2 bg-black/40 rounded-full overflow-hidden border border-white/10">
+                          <div className={`h-full rounded-full relative transition-all ${percentLeft < 20 ? 'bg-rose-500 shadow-[0_0_12px_rgba(244,63,94,0.5)]' : 'bg-indigo-500 shadow-[0_0_12px_rgba(99,102,241,0.5)]'}`} style={{width: `${percentLeft}%`}}>
                              <div className="absolute inset-0 bg-white/20 w-full animate-[shimmer_2s_infinite]"></div>
                           </div>
                         </div>
                       </div>
                     </div>
-                    <div className="col-span-3 text-zinc-400 font-mono text-sm">{daysOld} Cycles</div>
+                    <div className="col-span-3 text-zinc-400 font-mono text-sm font-bold">{daysOld} days</div>
                     <div className="col-span-2 flex justify-end">
-                       <span className={`inline-flex items-center px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest border backdrop-blur-md ${isWarning ? 'bg-rose-500/10 text-rose-400 border-rose-500/20 shadow-[0_0_15px_rgba(244,63,94,0.1)] animate-pulse' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-[0_0_15px_rgba(52,211,153,0.1)]'}`}>
-                         {strength}% {isWarning && <AlertTriangle className="w-3 h-3 ml-2"/>}
+                       <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest border backdrop-blur-md transition-all ${isWarning ? 'bg-rose-500/15 text-rose-300 border-rose-500/40 shadow-[0_0_15px_rgba(244,63,94,0.15)] animate-pulse' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-[0_0_15px_rgba(52,211,153,0.15)]'}`}>
+                         {strength}% {isWarning && <AlertTriangle className="w-3.5 h-3.5"/>}
                        </span>
                     </div>
                   </div>
@@ -727,42 +793,43 @@ export default function MalkajgiriB2GCRM() {
     };
 
     return (
-      <div className="space-y-8 animate-in slide-in-from-bottom-8 fade-in duration-1000 max-w-4xl mx-auto mt-10">
-        <div className="bg-white/[0.02] p-12 rounded-[3rem] border border-white/5 shadow-[0_10px_50px_rgba(0,0,0,0.5)] text-center relative overflow-hidden backdrop-blur-2xl">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 via-indigo-500 to-emerald-500"></div>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none"></div>
-          
-          <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-b from-white/10 to-transparent rounded-3xl mb-8 shadow-inner border border-white/10 relative z-10">
-            <Droplet className="w-10 h-10 text-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]" />
+      <div className="space-y-10 animate-in slide-in-from-bottom-8 fade-in duration-1000 max-w-5xl mx-auto mt-6">
+        <div className="bg-gradient-to-br from-white/10 to-white/3 backdrop-blur-3xl p-16 rounded-3xl border border-white/15 shadow-[0_20px_80px_rgba(0,0,0,0.5)] text-center relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-cyan-500 via-indigo-500 to-emerald-500"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-indigo-500/15 to-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+          <div className="inline-flex items-center justify-center w-28 h-28 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-3xl mb-10 shadow-[0_0_40px_rgba(99,102,241,0.4)] border border-indigo-300/30 relative z-10 overflow-hidden">
+            <div className="absolute inset-0 bg-white/20 rounded-3xl"></div>
+            <Droplet className="w-14 h-14 text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.6)] relative z-10" />
           </div>
-          <h2 className="text-4xl font-black text-white tracking-tight relative z-10">{profile.municipality_name}</h2>
-          <p className="text-[10px] font-bold text-indigo-400 mt-4 mb-12 uppercase tracking-[0.3em] relative z-10">Secure Chemical Requisition Node</p>
+          <h2 className="text-5xl font-black text-white tracking-tight relative z-10 mb-3">{profile.municipality_name}</h2>
+          <p className="text-sm font-bold text-indigo-200 mb-14 uppercase tracking-[0.2em] relative z-10">Official Chemical Procurement Portal</p>
           
           {!activeOrder ? (
             <form onSubmit={handleRequest} className="max-w-md mx-auto space-y-8 relative z-10">
-              <div className="text-left bg-black/40 p-8 rounded-[2rem] border border-white/5 shadow-inner group transition-all hover:border-white/10">
-                <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-4 group-focus-within:text-indigo-400 transition-colors">Required Logistics Volume</label>
-                <div className="relative">
-                  <input required type="number" min="500" step="100" value={requestVolume} onChange={e => setRequestVolume(e.target.value)} 
-                    className="w-full bg-transparent border-b-2 border-white/10 focus:border-indigo-500 outline-none py-2 text-5xl font-black text-white transition-all text-center placeholder:text-zinc-800" />
-                  <span className="absolute right-0 bottom-4 text-zinc-600 font-bold text-xl uppercase tracking-widest">Liters</span>
+              <div className="text-center bg-gradient-to-br from-white/8 to-white/3 p-12 rounded-2xl border border-white/15 shadow-[0_0_30px_rgba(0,0,0,0.2)] group transition-all hover:border-white/20">
+                <label className="block text-[11px] font-bold text-zinc-300 uppercase tracking-widest mb-6 group-focus-within:text-indigo-300 transition-colors">Request Volume</label>
+                <div className="relative flex items-center justify-center gap-6">
+                  <input required type="number" min="500" step="100" value={requestVolume} onChange={e => setRequestVolume(e.target.value)}
+                    className="bg-transparent border-b-2 border-white/20 focus:border-indigo-500 outline-none py-3 text-6xl font-black text-white transition-all text-center placeholder:text-zinc-800 w-40" />
+                  <span className="text-2xl font-black text-zinc-500 uppercase">L</span>
                 </div>
               </div>
-              <button type="submit" disabled={actionLoading} 
-                className="w-full font-bold text-xs uppercase tracking-widest px-8 py-6 rounded-[2rem] shadow-[0_0_40px_rgba(255,255,255,0.1)] transition-all duration-300 flex items-center justify-center space-x-3 bg-white text-black hover:bg-zinc-200 active:scale-95 group relative overflow-hidden">
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
-                {actionLoading ? <RefreshCw className="w-6 h-6 animate-spin" /> : <><CheckCircle2 className="w-5 h-5" /> <span>Transmit Formal Request</span></>}
+              <button type="submit" disabled={actionLoading}
+                className="w-full font-bold text-xs uppercase tracking-widest px-8 py-5 rounded-xl shadow-[0_15px_50px_rgba(99,102,241,0.3)] transition-all duration-300 flex items-center justify-center gap-3 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white hover:from-indigo-400 hover:to-indigo-500 hover:shadow-[0_20px_60px_rgba(99,102,241,0.5)] active:scale-95 group relative overflow-hidden">
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+                {actionLoading ? <RefreshCw className="w-5 h-5 animate-spin" /> : <><CheckCircle2 className="w-5 h-5" /> <span>Submit Request</span></>}
               </button>
             </form>
           ) : (
-             <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 p-6 rounded-3xl font-bold uppercase tracking-widest text-xs flex items-center justify-center shadow-[0_0_30px_rgba(251,191,36,0.1)] relative z-10">
-                <Truck className="w-5 h-5 mr-4 animate-bounce"/> Active requisition currently in processing block.
+             <div className="bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-500/40 text-amber-200 p-8 rounded-2xl font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-4 shadow-[0_0_40px_rgba(251,191,36,0.15)] relative z-10">
+                <Truck className="w-6 h-6 animate-bounce flex-shrink-0"/> Request being processed
              </div>
           )}
         </div>
 
         {activeOrder && (
-          <div className="bg-white/[0.02] rounded-[3rem] border border-white/5 shadow-[0_10px_50px_rgba(0,0,0,0.5)] p-12 backdrop-blur-2xl relative overflow-hidden">
+          <div className="bg-gradient-to-br from-white/8 to-white/2 rounded-2xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.4)] p-12 backdrop-blur-2xl relative overflow-hidden">
              <div className="absolute right-0 top-0 w-[300px] h-[300px] bg-emerald-500/5 rounded-full blur-[80px] pointer-events-none"></div>
             
             <h3 className="text-xl font-black text-white mb-16 flex flex-col md:flex-row items-start md:items-center justify-between">
@@ -809,48 +876,47 @@ export default function MalkajgiriB2GCRM() {
   };
 
   const MunicipalityHistoryView = () => (
-    <div className="space-y-6 animate-in slide-in-from-bottom-8 fade-in duration-1000 max-w-5xl mx-auto relative">
-      <div className="bg-white/[0.02] backdrop-blur-xl rounded-3xl border border-white/5 shadow-[0_8px_32px_rgba(0,0,0,0.3)] overflow-hidden flex flex-col h-[700px] relative z-10">
-        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-zinc-500/50 to-transparent"></div>
-        <div className="px-10 py-8 border-b border-white/5 bg-black/20">
-          <h2 className="text-xl font-black text-white flex items-center tracking-tight"><Archive className="w-5 h-5 mr-3 text-zinc-400"/> The Audit Vault</h2>
-          <p className="text-xs font-medium text-zinc-500 mt-2 uppercase tracking-wider">Immutable Delivery Logs & Compliance Certificates</p>
+    <div className="space-y-8 animate-in slide-in-from-bottom-8 fade-in duration-1000 max-w-5xl mx-auto relative">
+      <div className="bg-gradient-to-br from-white/8 to-white/2 backdrop-blur-2xl rounded-2xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.4)] overflow-hidden flex flex-col h-[700px] relative z-10">
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-purple-400/40 to-transparent"></div>
+
+        <div className="px-10 py-8 border-b border-white/10 bg-gradient-to-r from-white/5 to-transparent">
+          <h2 className="text-lg font-black text-white flex items-center tracking-tight gap-3"><Archive className="w-5 h-5 text-purple-400"/> Delivery Archive</h2>
+          <p className="text-xs font-medium text-zinc-400 mt-2 uppercase tracking-wider">Complete transaction history & documentation</p>
         </div>
-        <div className="flex-1 overflow-auto p-8">
-          <div className="space-y-4 min-w-[700px]">
-            <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[10px] font-bold text-zinc-500 uppercase tracking-widest border-b border-white/5 sticky top-0 bg-[#0a0a0a]/90 backdrop-blur z-10">
-              <div className="col-span-3">Timestamp</div>
+        <div className="flex-1 overflow-auto custom-scrollbar p-8">
+          <div className="space-y-3 min-w-[800px]">
+            <div className="grid grid-cols-12 gap-4 px-6 py-3 text-[9px] font-black text-zinc-500 uppercase tracking-[0.15em] border-b border-white/5 sticky top-0 bg-slate-950/50 backdrop-blur z-10">
+              <div className="col-span-3">Date</div>
               <div className="col-span-3">Volume</div>
-              <div className="col-span-3">State</div>
-              <div className="col-span-3 text-right">Cryptography / Docs</div>
+              <div className="col-span-3">Status</div>
+              <div className="col-span-3 text-right">Actions</div>
             </div>
-            
+
             {orders.length === 0 ? (
-              <div className="py-20 flex flex-col items-center justify-center text-zinc-600">
-                <Archive className="w-12 h-12 mb-4 opacity-20"/>
-                <span className="text-xs font-bold uppercase tracking-widest">No Archival Data Found</span>
+              <div className="py-24 flex flex-col items-center justify-center text-zinc-600">
+                <Archive className="w-14 h-14 mb-4 opacity-20"/>
+                <span className="text-xs font-bold uppercase tracking-widest">No delivery records</span>
               </div>
             ) : orders.map(order => (
-              <div key={order.id} className="grid grid-cols-12 gap-4 items-center px-6 py-5 bg-white/[0.02] border border-white/5 hover:border-white/10 hover:bg-white/[0.04] rounded-2xl transition-all group">
-                <div className="col-span-3 font-mono font-bold text-zinc-400 text-sm">{new Date(order.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</div>
-                <div className="col-span-3 font-black text-white text-base tracking-tight">{Number(order.volume_requested_liters).toLocaleString()} L</div>
+              <div key={order.id} className="grid grid-cols-12 gap-4 items-center px-6 py-5 bg-white/5 border border-white/5 hover:bg-white/[0.08] hover:border-white/15 rounded-lg transition-all shadow-[0_0_15px_rgba(0,0,0,0.1)]">
+                <div className="col-span-3 font-mono font-bold text-white text-sm">{new Date(order.created_at).toLocaleDateString('en-IN')}</div>
+                <div className="col-span-3 font-black text-emerald-400 text-base tracking-tight drop-shadow-[0_0_8px_rgba(52,211,153,0.3)]">{Number(order.volume_requested_liters).toLocaleString()} L</div>
                 <div className="col-span-3">
-                  <span className={`px-3 py-1.5 rounded-xl text-[10px] font-bold uppercase tracking-widest border backdrop-blur-md ${order.status === 'pending' ? 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20' : order.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/20'}`}>
+                  <span className={`px-3 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-widest border backdrop-blur-md inline-block transition-all ${order.status === 'pending' ? 'bg-zinc-600/30 text-zinc-300 border-zinc-500/40' : order.status === 'delivered' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40 shadow-[0_0_15px_rgba(52,211,153,0.15)]' : 'bg-amber-500/15 text-amber-300 border-amber-500/40'}`}>
                     {order.status.replace('_', ' ')}
                   </span>
                 </div>
                 <div className="col-span-3 flex justify-end">
                   {order.status === 'delivered' ? (
-                    <div className="flex space-x-3 opacity-60 group-hover:opacity-100 transition-opacity">
-                      <button 
-                        onClick={() => handleDownloadInvoice(order)} 
-                        disabled={isGeneratingPdf === order.id}
-                        className="flex items-center space-x-2 px-6 py-2.5 bg-indigo-600/20 border border-indigo-500/50 rounded-xl font-bold text-[10px] uppercase tracking-widest text-indigo-400 hover:text-white hover:bg-indigo-600 transition-all active:scale-95 shadow-[0_0_15px_rgba(99,102,241,0.2)]">
-                        {isGeneratingPdf === order.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin"/> : <FileDown className="w-3.5 h-3.5"/>}
-                        <span>Download Invoice PDF</span>
-                      </button>
-                    </div>
-                  ) : <span className="text-zinc-600 uppercase tracking-widest text-[10px] font-bold flex items-center"><RefreshCw className="w-3 h-3 mr-2 animate-spin"/> Processing block</span>}
+                    <button
+                      onClick={() => handleDownloadInvoice(order)}
+                      disabled={isGeneratingPdf === order.id}
+                      className="flex items-center gap-2 px-4 py-2 bg-indigo-500/15 border border-indigo-500/40 rounded-lg font-bold text-[9px] uppercase tracking-widest text-indigo-300 hover:text-white hover:bg-indigo-500/30 hover:border-indigo-500/60 transition-all active:scale-95 shadow-[0_0_15px_rgba(99,102,241,0.15)]">
+                      {isGeneratingPdf === order.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin"/> : <FileDown className="w-3.5 h-3.5"/>}
+                      <span>Invoice</span>
+                    </button>
+                  ) : <span className="text-zinc-500 uppercase tracking-widest text-[9px] font-bold flex items-center gap-1.5"><RefreshCw className="w-3 h-3 animate-spin"/> In Progress</span>}
                 </div>
               </div>
             ))}
@@ -863,8 +929,8 @@ export default function MalkajgiriB2GCRM() {
   if (!session || !profile) return null;
 
   return (
-    <div className="min-h-screen bg-[#050505] font-sans text-zinc-100 selection:bg-indigo-500/30 flex overflow-hidden">
-      
+    <div className="min-h-screen bg-[#050505] font-sans text-zinc-100 selection:bg-indigo-500/30 flex flex-col md:flex-row overflow-hidden">
+
       {/* Background ambient lighting */}
       <div className="fixed inset-0 z-0 pointer-events-none">
          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-indigo-900/10 rounded-full blur-[120px]"></div>
@@ -872,92 +938,148 @@ export default function MalkajgiriB2GCRM() {
          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay"></div>
       </div>
 
-      {/* Floating Bento Sidebar */}
-      <aside className="w-72 m-6 mr-0 bg-white/[0.02] backdrop-blur-3xl border border-white/5 rounded-[2rem] p-6 hidden md:flex flex-col z-40 shadow-[0_8px_32px_rgba(0,0,0,0.5)] relative overflow-hidden">
-        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-        
-        {/* Brand */}
-        <div className="flex items-center space-x-4 mb-12 px-2 pt-2">
-          <div className="w-12 h-12 bg-white flex items-center justify-center rounded-2xl shadow-[0_0_20px_rgba(255,255,255,0.2)]">
-            <Droplet className="w-6 h-6 text-black" />
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-30 md:hidden" onClick={() => setMobileMenuOpen(false)}></div>
+      )}
+
+      {/* Premium Sidebar - Desktop & Mobile */}
+      <aside className={`w-80 bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-3xl border border-white/10 rounded-[2.5rem] p-8 flex flex-col z-40 shadow-[0_20px_60px_rgba(0,0,0,0.6)] relative overflow-hidden group transition-all duration-300 ${
+        mobileMenuOpen ? 'fixed inset-y-0 left-0 m-4 rounded-2xl' : 'hidden md:flex'
+      } md:static md:m-6 md:mr-0 md:rounded-[2.5rem]`}>
+        {/* Gradient border animation */}
+        <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent"></div>
+
+        {/* Subtle background glow */}
+        <div className="absolute top-1/2 right-0 w-96 h-96 bg-gradient-to-l from-indigo-500/5 to-transparent rounded-full blur-[80px] pointer-events-none -z-10"></div>
+
+        {/* Brand section */}
+        <div className="flex items-center gap-4 mb-14 relative z-10">
+          <div className="w-14 h-14 bg-gradient-to-br from-indigo-400 to-indigo-600 flex items-center justify-center rounded-2xl shadow-[0_0_30px_rgba(99,102,241,0.4)] relative overflow-hidden">
+            <div className="absolute inset-0 bg-white/10 rounded-2xl backdrop-blur-sm"></div>
+            <Droplet className="w-7 h-7 text-white relative z-10 drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]" />
           </div>
-          <span className="text-2xl font-black tracking-tight text-white">JMJ <span className="text-zinc-600 block text-xs font-bold uppercase tracking-widest mt-0.5">Trading</span></span>
+          <div>
+            <h2 className="text-2xl font-black tracking-tight text-white">JMJ</h2>
+            <p className="text-xs font-bold text-indigo-300 uppercase tracking-[0.1em] mt-1">Trading</p>
+          </div>
         </div>
 
-        {/* Navigation */}
-        <div className="space-y-2 flex-1">
-          <div className="text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-4 px-4">Core Modules</div>
-          <button onClick={() => setActiveView('dashboard')} className={`w-full flex items-center space-x-4 px-4 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'dashboard' ? 'bg-white/10 text-white shadow-inner border border-white/5' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
-            <LayoutDashboard className={`w-5 h-5 ${activeView === 'dashboard' ? 'text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'text-zinc-600'}`} /><span>Dashboard</span>
+        {/* Navigation menu */}
+        <nav className="space-y-3 flex-1 relative z-10">
+          <div className="text-[9px] font-black text-zinc-500 uppercase tracking-[0.15em] px-4 mb-5">Navigation</div>
+
+          <button onClick={() => setActiveView('dashboard')} className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300 group-nav ${activeView === 'dashboard' ? 'bg-gradient-to-r from-indigo-500/25 to-indigo-400/10 text-white shadow-[0_0_20px_rgba(99,102,241,0.2)] border border-indigo-400/40' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 border border-transparent hover:border-white/5'}`}>
+            <LayoutDashboard className={`w-5 h-5 flex-shrink-0 ${activeView === 'dashboard' ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)]' : 'text-zinc-500 group-hover:text-indigo-400 transition-colors'}`} />
+            <span>Dashboard</span>
+            {activeView === 'dashboard' && <div className="ml-auto w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></div>}
           </button>
-          
+
           {role === 'admin' ? (
             <>
-              <button onClick={() => setActiveView('reports')} className={`w-full flex items-center space-x-4 px-4 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'reports' ? 'bg-white/10 text-white shadow-inner border border-white/5' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
-                <BarChart3 className={`w-5 h-5 ${activeView === 'reports' ? 'text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'text-zinc-600'}`} /><span>Analytics Reports</span>
+              <button onClick={() => setActiveView('reports')} className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'reports' ? 'bg-gradient-to-r from-indigo-500/25 to-indigo-400/10 text-white shadow-[0_0_20px_rgba(99,102,241,0.2)] border border-indigo-400/40' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 border border-transparent hover:border-white/5'}`}>
+                <BarChart3 className={`w-5 h-5 flex-shrink-0 ${activeView === 'reports' ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)]' : 'text-zinc-500 group-hover:text-indigo-400 transition-colors'}`} />
+                <span>Analytics</span>
+                {activeView === 'reports' && <div className="ml-auto w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></div>}
               </button>
-              <button onClick={() => setActiveView('approvals')} className={`w-full flex items-center space-x-4 px-4 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'approvals' ? 'bg-white/10 text-white shadow-inner border border-white/5' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
-                <Inbox className={`w-5 h-5 ${activeView === 'approvals' ? 'text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'text-zinc-600'}`} /><span>Approvals</span>
+
+              <button onClick={() => setActiveView('approvals')} className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'approvals' ? 'bg-gradient-to-r from-indigo-500/25 to-indigo-400/10 text-white shadow-[0_0_20px_rgba(99,102,241,0.2)] border border-indigo-400/40' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 border border-transparent hover:border-white/5'}`}>
+                <Inbox className={`w-5 h-5 flex-shrink-0 ${activeView === 'approvals' ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)]' : 'text-zinc-500 group-hover:text-indigo-400 transition-colors'}`} />
+                <span>Approvals</span>
                 {orders.filter(o => o.status === 'pending').length > 0 && (
-                  <span className="ml-auto bg-amber-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-[0_0_10px_rgba(251,191,36,0.5)]">{orders.filter(o => o.status === 'pending').length}</span>
+                  <span className="ml-auto bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black px-2.5 py-1 rounded-lg shadow-[0_0_15px_rgba(251,191,36,0.5)] scale-95">{orders.filter(o => o.status === 'pending').length}</span>
                 )}
+                {activeView === 'approvals' && <div className="ml-auto w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></div>}
               </button>
-              <button onClick={() => setActiveView('dispatch')} className={`w-full flex items-center space-x-4 px-4 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'dispatch' ? 'bg-white/10 text-white shadow-inner border border-white/5' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
-                <Truck className={`w-5 h-5 ${activeView === 'dispatch' ? 'text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'text-zinc-600'}`} /><span>Fleet Dispatch</span>
+
+              <button onClick={() => setActiveView('dispatch')} className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'dispatch' ? 'bg-gradient-to-r from-indigo-500/25 to-indigo-400/10 text-white shadow-[0_0_20px_rgba(99,102,241,0.2)] border border-indigo-400/40' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 border border-transparent hover:border-white/5'}`}>
+                <Truck className={`w-5 h-5 flex-shrink-0 ${activeView === 'dispatch' ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)]' : 'text-zinc-500 group-hover:text-indigo-400 transition-colors'}`} />
+                <span>Fleet Dispatch</span>
+                {activeView === 'dispatch' && <div className="ml-auto w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></div>}
               </button>
-              <button onClick={() => setActiveView('inventory')} className={`w-full flex items-center space-x-4 px-4 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'inventory' ? 'bg-white/10 text-white shadow-inner border border-white/5' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
-                <Database className={`w-5 h-5 ${activeView === 'inventory' ? 'text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'text-zinc-600'}`} /><span>Inventory DB</span>
+
+              <button onClick={() => setActiveView('inventory')} className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'inventory' ? 'bg-gradient-to-r from-indigo-500/25 to-indigo-400/10 text-white shadow-[0_0_20px_rgba(99,102,241,0.2)] border border-indigo-400/40' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 border border-transparent hover:border-white/5'}`}>
+                <Database className={`w-5 h-5 flex-shrink-0 ${activeView === 'inventory' ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)]' : 'text-zinc-500 group-hover:text-indigo-400 transition-colors'}`} />
+                <span>Inventory</span>
+                {activeView === 'inventory' && <div className="ml-auto w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></div>}
               </button>
             </>
           ) : (
-            <button onClick={() => setActiveView('history')} className={`w-full flex items-center space-x-4 px-4 py-4 rounded-2xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'history' ? 'bg-white/10 text-white shadow-inner border border-white/5' : 'text-zinc-500 hover:bg-white/5 hover:text-zinc-300'}`}>
-              <Archive className={`w-5 h-5 ${activeView === 'history' ? 'text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]' : 'text-zinc-600'}`} /><span>Audit Vault</span>
+            <button onClick={() => setActiveView('history')} className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-widest transition-all duration-300 ${activeView === 'history' ? 'bg-gradient-to-r from-indigo-500/25 to-indigo-400/10 text-white shadow-[0_0_20px_rgba(99,102,241,0.2)] border border-indigo-400/40' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 border border-transparent hover:border-white/5'}`}>
+              <Archive className={`w-5 h-5 flex-shrink-0 ${activeView === 'history' ? 'text-indigo-300 drop-shadow-[0_0_8px_rgba(99,102,241,0.6)]' : 'text-zinc-500 group-hover:text-indigo-400 transition-colors'}`} />
+              <span>Audit Vault</span>
+              {activeView === 'history' && <div className="ml-auto w-2 h-2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(99,102,241,0.8)]"></div>}
             </button>
           )}
-        </div>
-        
-        {/* User Profile Bento */}
-        <div className="mt-auto bg-black/40 p-4 rounded-2xl border border-white/5 shadow-inner">
-          <div className="flex items-center space-x-3 mb-4">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black text-xs border backdrop-blur-md shadow-[0_0_15px_currentColor] ${role === 'admin' ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30' : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'}`}>
-              {role === 'admin' ? 'HQ' : 'ME'}
+        </nav>
+
+        {/* User profile card */}
+        <div className="mt-auto bg-gradient-to-br from-white/5 to-white/[0.02] p-5 rounded-2xl border border-white/10 shadow-[0_0_20px_rgba(0,0,0,0.3)] relative z-10 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-transparent rounded-2xl pointer-events-none"></div>
+          <div className="flex items-center gap-3 mb-4 relative z-10">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center font-black text-xs border shadow-[0_0_15px_currentColor] transition-all ${role === 'admin' ? 'bg-gradient-to-br from-indigo-500/30 to-indigo-600/20 text-indigo-300 border-indigo-400/40' : 'bg-gradient-to-br from-emerald-500/30 to-emerald-600/20 text-emerald-300 border-emerald-400/40'}`}>
+              {role === 'admin' ? '⚙️' : '🏛️'}
             </div>
             <div className="flex flex-col truncate flex-1">
               <span className="font-bold text-white text-sm truncate">{profile.full_name}</span>
-              <span className="text-zinc-500 text-[10px] uppercase tracking-widest font-bold truncate mt-0.5">{role === 'admin' ? 'SYS_ADMIN' : profile.municipality_name}</span>
+              <span className="text-zinc-400 text-[10px] uppercase tracking-widest font-bold truncate mt-0.5">{role === 'admin' ? 'System Admin' : 'Municipality'}</span>
             </div>
           </div>
-          <button onClick={handleLogout} className="w-full flex items-center justify-center space-x-2 text-[10px] font-bold text-zinc-400 uppercase tracking-widest hover:text-rose-400 transition-colors py-2 rounded-xl hover:bg-rose-500/10 active:scale-95 border border-transparent hover:border-rose-500/20">
-            <LogOut className="w-3.5 h-3.5" /> <span>Terminate Session</span>
+          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-2 text-[10px] font-bold text-zinc-300 uppercase tracking-widest hover:text-rose-300 transition-all duration-300 py-2.5 rounded-lg hover:bg-rose-500/10 active:scale-95 border border-transparent hover:border-rose-500/20 relative z-10">
+            <LogOut className="w-4 h-4" /> <span>Sign Out</span>
           </button>
         </div>
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-y-auto h-screen p-6 md:p-10 relative z-10 custom-scrollbar">
-        <div className="max-w-[1400px] mx-auto pt-4 md:pt-10">
-          
-          {/* Page Header */}
-          <div className="mb-12 animate-in slide-in-from-left-8 fade-in duration-700 flex items-end justify-between">
-            <div>
-              <div className="flex items-center space-x-3 mb-3">
-                <div className="h-px w-8 bg-indigo-500"></div>
-                <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-[0.2em]">System Interface Protocol</span>
+      <main className="flex-1 overflow-y-auto h-screen p-4 md:p-12 relative z-10 custom-scrollbar bg-gradient-to-b from-slate-950 via-slate-950 to-slate-900 w-full">
+        {/* Ambient background */}
+        <div className="fixed inset-0 z-0 pointer-events-none">
+          <div className="absolute top-20 right-1/3 w-96 h-96 bg-indigo-600/5 rounded-full blur-[100px]"></div>
+        </div>
+
+        {/* Mobile Header with Menu Toggle */}
+        <div className="md:hidden fixed top-4 left-4 right-4 z-50 flex items-center justify-between gap-4">
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="w-10 h-10 bg-gradient-to-br from-white/20 to-white/10 border border-white/15 rounded-lg flex items-center justify-center hover:bg-white/30 transition-all active:scale-95">
+            <Menu className="w-5 h-5 text-white" />
+          </button>
+          <div className="flex-1 text-center">
+            <h2 className="text-lg font-black text-white tracking-tight">JMJ Trading</h2>
+          </div>
+          <div className="w-10"></div>
+        </div>
+
+        <div className="max-w-[1400px] mx-auto pt-20 md:pt-6 relative z-10">
+
+          {/* Premium Page Header */}
+          <div className="mb-10 md:mb-16 animate-in slide-in-from-left-8 fade-in duration-700 flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-8">
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="h-1 w-10 bg-gradient-to-r from-indigo-500 to-transparent rounded-full"></div>
+                <span className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.25em] letter-spacing">Live Interface</span>
               </div>
-              <h1 className="text-5xl font-black text-white tracking-tight">
-                {activeView === 'dashboard' && (role === 'admin' ? 'Command Center' : 'Water Treatment Logistics')}
-                {activeView === 'reports' && 'Data Analytics Engine'}
-                {activeView === 'approvals' && 'Pending Validations'}
-                {activeView === 'dispatch' && 'Active Fleet Control'}
-                {activeView === 'inventory' && 'Master Inventory Ledger'}
-                {activeView === 'history' && 'Compliance & Audit Vault'}
+              <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter leading-tight mb-2">
+                {activeView === 'dashboard' && (role === 'admin' ? 'Command Center' : 'Requisition Portal')}
+                {activeView === 'reports' && 'Analytics & Insights'}
+                {activeView === 'approvals' && 'Order Validations'}
+                {activeView === 'dispatch' && 'Fleet Operations'}
+                {activeView === 'inventory' && 'Stock Management'}
+                {activeView === 'history' && 'Audit Archive'}
               </h1>
+              <p className="text-zinc-400 text-xs md:text-sm font-medium tracking-wide">
+                {activeView === 'dashboard' && 'Real-time logistics coordination'}
+                {activeView === 'reports' && 'Comprehensive business intelligence'}
+                {activeView === 'approvals' && 'Pending request processing'}
+                {activeView === 'dispatch' && 'Active delivery tracking'}
+                {activeView === 'inventory' && 'Dynamic stock visualization'}
+                {activeView === 'history' && 'Complete transaction record'}
+              </p>
             </div>
-            
-            {/* Dynamic Clock/Status indicator */}
-            <div className="hidden lg:flex items-center space-x-4 bg-white/[0.02] backdrop-blur-md px-6 py-3 rounded-full border border-white/5">
-               <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
-               <span className="text-xs font-mono font-bold text-zinc-400 tracking-widest uppercase">System Online • Secure</span>
+
+            {/* Status Indicator */}
+            <div className="hidden md:flex items-center gap-3 bg-gradient-to-r from-emerald-500/10 to-emerald-500/5 backdrop-blur-md px-4 md:px-6 py-2.5 md:py-3.5 rounded-full border border-emerald-500/20 shadow-[0_0_20px_rgba(52,211,153,0.1)]">
+               <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(52,211,153,0.8)]"></div>
+               <span className="text-xs font-bold text-emerald-300 tracking-widest uppercase">System Live</span>
             </div>
           </div>
           
